@@ -5097,7 +5097,7 @@ function renderRoadmap() {
       // Automatically sync newly solved LeetCode question directly into DSA Revision Engine
       if (e.target.checked) {
         try {
-          const revKey = "dsa_revise_questions_v3";
+          const revKey = "dsa_revise_questions_v7";
           let revQuestions = {};
           const rawRev = localStorage.getItem(revKey);
           if (rawRev) {
@@ -5126,10 +5126,13 @@ function renderRoadmap() {
               }
             }
 
-            const today = new Date().toISOString().split('T')[0];
-            const d = new Date();
-            d.setDate(d.getDate() + 3);
-            const day3 = d.toISOString().split('T')[0];
+            const today = new Intl.DateTimeFormat('en-CA', {
+              timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
+            }).format(new Date());
+            const [y, m, dayNum] = today.split('-').map(Number);
+            const dt = new Date(Date.UTC(y, m - 1, dayNum));
+            dt.setUTCDate(dt.getUTCDate() + 3);
+            const day3 = dt.toISOString().split('T')[0];
 
             revQuestions[qid] = {
               lcId: qid,
@@ -5144,7 +5147,10 @@ function renderRoadmap() {
               cycleStep: "day3",
               criticalStage: 0,
               attempts: [],
-              mistakeNote: ""
+              mistakeNote: "",
+              userScheduled: true,
+              doneTodaySession: false,
+              completedOnDate: null
             };
             localStorage.setItem(revKey, JSON.stringify(revQuestions));
             showToast("✓ Solved! Auto-scheduled for revision in 3 days.");
